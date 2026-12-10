@@ -1,0 +1,14 @@
+{
+  "name": "mdnghtclb",
+  "version": "0.1.0",
+  "description": "Midnight Club's skills for working with AI: build (align, plan, build in a second session, verify; done only when it's tested).",
+  "author": {
+    "name": "Midnight Club",
+    "url": "https://www.midnightclub.fr"
+  },
+  "homepage": "https://www.midnightclub.fr",
+  "repository": "https://github.com/mdnghtclb/skills",
+  "license": "MIT",
+  "keywords": ["skills", "build", "planning", "verification", "vibe-coding"],
+  "skills": ["./skills/build"]
+}
