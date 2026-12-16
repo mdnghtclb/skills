@@ -24,11 +24,31 @@ tools with an agent, developers or not.
 Each skill lives in its own folder under [`skills/`](skills), with a `SKILL.md` holding the
 instructions and whatever scripts it needs.
 
+## Where the reports live
+
+The two session skills keep their reports in a `_sessions/` folder, **never inside a code
+repository**. Keep one folder per client or project for what is about the project (notes, documents,
+briefs), with the code repository inside it. `_sessions/` sits at the top of the work folder that
+holds them all, so one place covers every project:
+
+```
+work/                  <- _sessions/ is here
+  _sessions/
+  clients/acme/        <- notes, documents, briefs
+    site/              <- the code repository
+  personal/
+```
+
+Make that work folder a git repository with a private remote: your reports are then backed up and shared
+between your machines. With a single repository and no folder around it, the folder just above the repository holds `_sessions/`.
+
 ## The skills
 
 | Skill | What it does | When it runs |
 |---|---|---|
 | [**build**](skills/build) | Turns « build me a tool that… » into software that is tested and works. You agree on what to build, it plans with a check per task, builds in a second session, and verifies as you would use it. A hook stops the agent from saying « done » while a check is still open. | When you ask for something bigger than a small fix: a tool, a script, an automation, an app, a new screen. Or call it with `/mdnghtclb:build`. |
+| [**session-report**](skills/session-report) | Writes what the session did into `_sessions/`: what worked, what didn't, decisions, open loops, next step. | At the end of a session: `/mdnghtclb:session-report`. |
+| [**session-start**](skills/session-start) | Reads the reports back and briefs you: old loops, last session, git, to-do, suggested next step. | When you come back to a project: `/mdnghtclb:session-start`. |
 
 More to come.
 
@@ -41,17 +61,32 @@ More to come.
 /plugin install mdnghtclb@mdnghtclb
 ```
 
-The end-of-turn check comes with the plugin. It needs `python3`, which macOS and Linux already
+The hooks come with the plugin. They need `python3` 3.9 or later, which macOS and Linux already
 have. In the desktop app, once the marketplace is added, the plugin is under **+** → **Plugins**.
 
 ### By hand
 
-Copy [`skills/build`](skills/build) into `~/.claude/skills/build` (for all your projects) or into a
-project's `.claude/skills/build`. Then add the check to `~/.claude/settings.json`:
+Copy the folders you want from [`skills/`](skills) into `~/.claude/skills/` (for all your projects)
+or into a project's `.claude/skills/`. `session-start` needs `session-report` beside it. Then add
+the hooks you want to `~/.claude/settings.json` (`Stop` is build's check, `SessionStart` shows the
+last session when one starts). The paths below are for skills installed in `~/.claude/skills/`: for a
+project's `.claude/skills/`, point them there.
 
 ```json
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$HOME/.claude/skills/session-start/hooks/quick-open.py\" || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
@@ -66,8 +101,9 @@ project's `.claude/skills/build`. Then add the check to `~/.claude/settings.json
 }
 ```
 
-Without the hook the skill still works: the agent applies the rule itself, it just isn't enforced.
-The skill is written for Claude Code; other agents can read `SKILL.md`, without the check.
+Without the hooks the skills still work: the agent applies build's rule itself, it just isn't
+enforced, and you call `/session-start` to see where you were. The skills are written for Claude
+Code; other agents can read `SKILL.md`, without the hooks.
 
 ## How build works
 
@@ -87,11 +123,30 @@ Four steps, in a loop: **align, plan, implement, verify**.
 
 You decide three things: what gets built, the plan, and the verdict.
 
+## How session-report works
+
+It writes one Markdown file per session and reads the previous ones first, so that an open loop is
+done or carried with its date, never silently dropped.
+
+**When to use it:** when you stop working, or before clearing a long conversation.
+
+**What you see:** the file in `_sessions/`, and one line saying where it is.
+
+## How session-start works
+
+It only reads: the reports about the project you are in, git, the project's `AGENTS.md` or
+`CLAUDE.md`, and `TODO.md` or `backlog/` if you have one.
+
+**When to use it:** when you come back to a project.
+
+**What you see:** a short briefing and a task list, then it waits for you. With the `SessionStart`
+hook, every new or cleared session also opens on a few lines: the last session's date and topic,
+what was done, what is open, what is next.
+
 ## The whole workspace
 
-These skills come from a larger system: an AI workspace where your notes, your projects and your
-agent's skills live in plain files that you own. We set it up for freelancers and teams.
-[See how we work with AI](https://www.midnightclub.fr/en/ai-augmentation).
+We use these inside a bigger system, the workspace we run all our work from (structure, a brain,
+a team). We set it up for teams: https://www.midnightclub.fr
 
 ## Credits
 
