@@ -69,7 +69,8 @@ have. In the desktop app, once the marketplace is added, the plugin is under **+
 Copy the folders you want from [`skills/`](skills) into `~/.claude/skills/` (for all your projects)
 or into a project's `.claude/skills/`. `session-start` needs `session-report` beside it. Then add
 the hooks you want to `~/.claude/settings.json` (`Stop` is build's check, `SessionStart` shows the
-last session when one starts):
+last session when one starts). The paths below are for skills installed in `~/.claude/skills/`: for a
+project's `.claude/skills/`, point them there.
 
 ```json
 {

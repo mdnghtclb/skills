@@ -163,6 +163,48 @@ class Where(Work):
     def test_suggest_home_itself(self):
         self.assertEqual(self.suggest("."), ".")
 
+    def home(self, cwd, *repos):
+        """The suggestion, from `cwd` in a throwaway home where `repos` are git repositories."""
+        home = self.root.parent / "home"
+        for path in (cwd, *(f"{r}/.git" for r in repos)):
+            (home / path).mkdir(parents=True, exist_ok=True)
+        out = self.run_script("--suggest-root", "--cwd", str(home / cwd), "--home", str(home))
+        return Path(out).relative_to(home).as_posix()
+
+    def test_suggest_never_the_repo_directly_in_home(self):
+        self.assertEqual(self.home("site/src", "site"), ".")
+
+    def test_suggest_never_the_repo_in_documents(self):
+        self.assertEqual(self.home("Documents/site", "Documents/site"), "Documents")
+
+    def test_suggest_keeps_a_git_work_folder_with_projects_inside(self):
+        self.assertEqual(self.home("work/clients/acme/site", "work", "work/clients/acme/site"), "work")
+        self.assertEqual(self.home("work", "work"), "work")
+
+    def test_suggest_outside_home_goes_above_the_repo(self):
+        repo = self.root.parent / "volume/code/site"
+        (repo / ".git").mkdir(parents=True)
+        (repo / "src").mkdir()
+        out = self.run_script("--suggest-root", "--cwd", str(repo / "src"), "--home", str(self.root.parent / "home"))
+        self.assertEqual(Path(out), repo.parent)
+
+    def check(self, folder, cwd):
+        return subprocess.run([sys.executable, "-I", str(FIND), "--check-root", str(folder), "--cwd", str(cwd)],
+                              capture_output=True, text=True, timeout=10).returncode
+
+    def test_check_root_above(self):
+        self.assertEqual(self.check(self.root, self.root / FOLDER), 0)
+
+    def test_check_root_equal(self):
+        self.assertEqual(self.check(f"{self.root}/", self.root), 0)
+
+    def test_check_root_sibling(self):
+        self.assertEqual(self.check(self.root / "_docs", self.root / FOLDER), 3)
+        self.assertEqual(self.check(self.root / FOLDER, self.root), 3)
+
+    def test_check_root_folder_elsewhere(self):
+        self.assertEqual(self.check("~/notes", self.root / FOLDER), 3)
+
     def test_where(self):
         self.assertEqual(self.run_script("--where", cwd=self.root / FOLDER),
                          f"root\t{self.root}\nproject\t{FOLDER}")

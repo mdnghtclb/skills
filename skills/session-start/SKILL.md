@@ -25,7 +25,8 @@ Run each command on its own, as written: no loops, nothing chained.
    ```
    It prints `root` (the folder that holds `_sessions/`) and `project` (a path from the root).
    `root none`: say « No `_sessions/` folder above here: no report yet. Run /session-report at the
-   end of a session to start one. » and go on with git and the docs.
+   end of a session to start one. » The project is then the current folder: skip steps 3 and 4,
+   go on with git and the docs.
 2. **Where to look.** The reports are in `<root>/_sessions/`; the project folder is `<root>/<project>`.
 3. **Reports.**
    ```bash
@@ -42,6 +43,10 @@ Run each command on its own, as written: no loops, nothing chained.
    `git -C <project folder> log --oneline -10`, `git -C <project folder> stash list`.
 6. **Docs.** `AGENTS.md` / `CLAUDE.md` of the project folder.
 7. **To do.** `TODO.md` or `backlog/` when there is one: titles of what is open, nothing more.
+
+8. **Briefing**, in the shape below.
+9. **Task list**, after the briefing is written: one task per open loop, with the task tool; with no
+   task tool, the same as a plain list. Then stop.
 
 ## Briefing
 
@@ -61,6 +66,3 @@ Run each command on its own, as written: no loops, nothing chained.
 
 **Suggested next step:** <one line, from the last Next step and the open loops>
 ```
-
-Then one task per open loop, with the task tool; with no task tool, the same as a plain list.
-Stop there.

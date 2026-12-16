@@ -47,7 +47,17 @@ Then ask these words and nothing else (in their language), with that folder:
 > Where is your work folder, the one that holds all your projects? I suggest <folder>. I'll create a
 > `_sessions/` folder there for the reports.
 
-Wait for the answer, then create `_sessions/` in the folder they give.
+Wait for the answer, then check the folder they give:
+
+```bash
+python3 -I "<this skill's folder>/scripts/find-reports.py" --check-root "<their folder>"
+```
+
+Exit code 3: create nothing, say these words (in their language) and check the next answer the same way:
+
+> That folder doesn't contain this project, so the reports wouldn't be found. Which folder holds it?
+
+Exit code 0: create `_sessions/` in that folder.
 
 ## File
 
@@ -110,14 +120,12 @@ python3 -I "<this skill's folder>/scripts/find-reports.py" <folder> --n 2
 ```
 
 and read the `## Open loops` of the newest earlier report (not this session's own file). Every loop
-there ends up in exactly one place:
+there is either done or carried:
 
 - **done**: under `## What was done`, with the proof;
-- **carried**: under `## Open loops` of this report, keeping its `(since DD/MM)`;
-- **moved** to the person's `TODO.md` or `backlog/`, for what needs real work: say where under
-  `## Open loops`.
+- **carried**: under `## Open loops` of this report, keeping its `(since DD/MM)`.
 
-Never drop one silently. A loop already carried twice gets moved rather than carried again.
+Never drop one silently.
 
 ## Confirm
 
