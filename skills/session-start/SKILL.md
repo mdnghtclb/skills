@@ -37,7 +37,7 @@ Run each command on its own, as written: no loops, nothing chained.
 4. **Loops.** Keep this project's loops. A report may cover several projects: drop the others, with
    one line saying how many belong elsewhere. **Old loops come first**: any loop marked
    `(since DD/MM)` more than 7 days ago, and any loop an older report had that a later one neither
-   carried, marked done nor moved (« dropped since <report date> »).
+   carried nor marked done (« dropped since <report date> »).
 5. **Git**, when the project is in a repository, one command each:
    `git -C <project folder> branch --show-current`, `git -C <project folder> status -s`,
    `git -C <project folder> log --oneline -10`, `git -C <project folder> stash list`.

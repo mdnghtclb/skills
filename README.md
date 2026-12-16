@@ -126,7 +126,7 @@ You decide three things: what gets built, the plan, and the verdict.
 ## How session-report works
 
 It writes one Markdown file per session and reads the previous ones first, so that an open loop is
-done, carried with its date, or moved to your to-do list, never silently dropped.
+done or carried with its date, never silently dropped.
 
 **When to use it:** when you stop working, or before clearing a long conversation.
 
