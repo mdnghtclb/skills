@@ -44,9 +44,10 @@ Run each command on its own, as written: no loops, nothing chained.
 6. **Docs.** `AGENTS.md` / `CLAUDE.md` of the project folder.
 7. **To do.** `TODO.md` or `backlog/` when there is one: titles of what is open, nothing more.
 
-8. **Briefing**, in the shape below.
-9. **Task list**, after the briefing is written: one task per open loop, with the task tool; with no
-   task tool, the same as a plain list. Then stop.
+8. **Task list**: one task per open loop, with the task tool; with no task tool, skip this step.
+9. **Your last message is the briefing itself**, written out in full in the shape below (with no task
+   tool, add the loops as a plain list under it). Not a summary of it and not « briefing done »: the
+   person sees only what you write. Then stop.
 
 ## Briefing
 
