@@ -2,12 +2,16 @@
 """Find the session reports about a folder of the work folder, newest first.
 
   find-reports.py <folder> [--n N] [--root PATH]
+  find-reports.py --where [PATH]
+  find-reports.py --suggest-root [--cwd PATH] [--home PATH]
 
-<folder> is a path from the root (`.` for everything). The root is --root, else the nearest folder,
+<folder> is a path from the root (`.` for everything), or an absolute one. The root is --root, else the nearest folder,
 from the current one up, that holds a `_sessions/` directory. Prints one line per report:
 match kind, path from the root, topic, separated by tabs. `prefix`: the report's `folders:` lists
 this folder or one under it. `probably`: only when there is no prefix match, a listed path holds the
-folder's last name. quick-open.py loads find() and find_root() from this file.
+folder's last name. `--where` prints the root and the project of PATH (default: the current folder).
+`--suggest-root` prints where to create the first `_sessions/`. quick-open.py loads find(),
+find_root() and project() from this file.
 """
 import os
 import re
@@ -22,6 +26,45 @@ def find_root(cwd):
     """The nearest folder, from cwd up, that holds `_sessions/`, or None."""
     cwd = Path(os.path.realpath(cwd))
     return next((f for f in (cwd, *cwd.parents) if (f / "_sessions").is_dir()), None)
+
+
+def project(cwd, root):
+    """The nearest folder, from cwd up, with its own AGENTS.md, CLAUDE.md or .git, as a path from the
+    root. A folder whose own name starts with `_` or `.` (`_docs/`, `.ai/`) never counts: its
+    AGENTS.md is a manual, not a project. None below the root: the root."""
+    for folder in (cwd, *cwd.parents):
+        if folder == root:
+            break
+        if not folder.name.startswith(("_", ".")) and any(
+                (folder / m).exists() for m in ("AGENTS.md", "CLAUDE.md", ".git")):
+            return folder.relative_to(root).as_posix()
+    return "."
+
+
+def suggest_root(cwd, home):
+    """The highest folder strictly below home on the way up from cwd. Documents, Desktop, Downloads
+    and the cloud drives under Library/Mobile Documents are not work folders: one level deeper."""
+    cwd, home = Path(os.path.realpath(cwd)), Path(os.path.realpath(home))
+    if home not in cwd.parents:
+        return cwd
+    parts = cwd.relative_to(home).parts
+    depth = 1
+    if parts[0] in ("Documents", "Desktop", "Downloads"):
+        depth = 2
+    elif parts[:2] == ("Library", "Mobile Documents"):
+        depth = 4
+    return home.joinpath(*parts[:depth])
+
+
+def relative(folder, root):
+    """`folder` as a path from the root; an absolute one is made relative."""
+    folder = clean(folder)
+    path = Path(folder).expanduser()
+    if path.is_absolute():
+        path, root = Path(os.path.realpath(path)), Path(os.path.realpath(root))
+        if path == root or root in path.parents:
+            return path.relative_to(root).as_posix()
+    return folder or "."
 
 
 def split_items(text):
@@ -97,7 +140,7 @@ def under(entry, folder):
 
 def find(folder, root, n=None):
     """[(kind, path, topic)] newest first. kind is `prefix`, or `probably` when nothing else is."""
-    folder = clean(folder) or "."
+    folder = relative(folder, root)
     last = folder.split("/")[-1]
     exact, loose = [], []
     for path in reports(Path(root)):
@@ -112,12 +155,26 @@ def find(folder, root, n=None):
             exact.append(("prefix", path, topic))
             if n and len(exact) == n:
                 break
-        elif any(last in e.split("/") for e in folders):
+        elif any(e.split("/")[-1] == last for e in folders):
             loose.append(("probably", path, topic))
     return (exact or loose)[:n]
 
 
+def option(args, name, default=None):
+    return args[args.index(name) + 1] if name in args else default
+
+
 def main(args):
+    if args[:1] == ["--suggest-root"]:
+        print(suggest_root(option(args, "--cwd", os.getcwd()), option(args, "--home", Path.home())))
+        return 0
+    if args[:1] == ["--where"]:
+        path = Path(os.path.realpath(Path(args[1] if len(args) > 1 else ".").expanduser()))
+        root = find_root(path)
+        print(f"root\t{root or 'none'}")
+        if root:
+            print(f"project\t{project(path, root)}")
+        return 0
     if not args or args[0].startswith("-"):
         sys.exit(__doc__)
     n = int(args[args.index("--n") + 1]) if "--n" in args else None

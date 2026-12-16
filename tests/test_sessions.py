@@ -83,6 +83,15 @@ class FindReports(Work):
         self.report(2, "here")
         self.assertEqual(self.topics(FOLDER), [["prefix", "here"]])
 
+    def test_find_absolute_folder(self):
+        self.report(1, "site")
+        self.assertEqual(self.topics(str(self.root / FOLDER)), [["prefix", "site"]])
+        self.assertEqual(self.topics(str(self.root)), [["prefix", "site"]])
+
+    def test_find_probably_last_segment_only(self):
+        self.report(1, "deeper", folders="folders:\n  - archive/acme/site")
+        self.assertEqual(self.topics("clients/acme"), [])
+
     def test_find_dot_matches_all(self):
         self.report(1, "a")
         self.report(2, "b", folders="folders: [.]")
@@ -125,6 +134,56 @@ class FindReports(Work):
         (self.root / f"_sessions/{day(0)}-session-bytes.md").write_bytes(b"\xff\xfe---\nfolders: [\n")
         self.report(1, "good")
         self.assertEqual(self.topics("."), [["prefix", "good"]])
+
+
+class Where(Work):
+    def run_script(self, *args, cwd=None):
+        done = subprocess.run([sys.executable, "-I", str(FIND), *args], cwd=cwd or self.root,
+                              capture_output=True, text=True, timeout=10)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        return done.stdout.rstrip("\n")
+
+    def suggest(self, path):
+        home = self.root.parent / "home"
+        (home / path).mkdir(parents=True, exist_ok=True)
+        out = self.run_script("--suggest-root", "--cwd", str(home / path), "--home", str(home))
+        return Path(out).relative_to(home).as_posix()
+
+    def test_suggest_highest_folder_below_home(self):
+        self.assertEqual(self.suggest("work/clients/acme/site"), "work")
+
+    def test_suggest_one_deeper_in_documents_desktop_downloads(self):
+        for name in ("Documents", "Desktop", "Downloads"):
+            self.assertEqual(self.suggest(f"{name}/projects/acme/site"), f"{name}/projects")
+
+    def test_suggest_one_deeper_in_icloud(self):
+        drive = "Library/Mobile Documents/com~apple~CloudDocs"
+        self.assertEqual(self.suggest(f"{drive}/work/x"), f"{drive}/work")
+
+    def test_suggest_home_itself(self):
+        self.assertEqual(self.suggest("."), ".")
+
+    def test_where(self):
+        self.assertEqual(self.run_script("--where", cwd=self.root / FOLDER),
+                         f"root\t{self.root}\nproject\t{FOLDER}")
+        self.assertEqual(self.run_script("--where", str(self.root / "_docs")), f"root\t{self.root}\nproject\t.")
+        self.assertEqual(self.run_script("--where", cwd=self.root.parent), "root\tnone")
+
+    def test_where_skips_only_the_folder_s_own_underscore(self):
+        old = self.root / "_archive/oldsite"
+        (old / "notes").mkdir(parents=True)
+        (old / "CLAUDE.md").write_text("x")
+        self.assertEqual(self.run_script("--where", str(old / "notes")).split("\n")[1], "project\t_archive/oldsite")
+
+    def test_skills_ask_for_no_shell_loop(self):
+        for name in ("session-report", "session-start"):
+            text = (SKILLS / name / "SKILL.md").read_text()
+            for block in text.split("```")[1::2]:
+                if block.startswith("bash"):
+                    self.assertEqual(len(block.strip().splitlines()), 2, block)
+                    for word in (";", "&&", "while ", "for "):
+                        self.assertNotIn(word, block)
+            self.assertIn("--where", text)
 
 
 class QuickOpen(Work):
@@ -185,6 +244,13 @@ class QuickOpen(Work):
         (self.root / FOLDER / "_docs").mkdir()
         (self.root / FOLDER / "_docs/CLAUDE.md").write_text("x")
         self.assertIn(f"No session report for {FOLDER} yet.", self.injected(cwd=self.root / FOLDER / "_docs"))
+
+    def test_quick_underscore_parent_keeps_its_own_project(self):
+        self.report(1, "beta", folders="folders: [.]")
+        old = self.root / "_archive/oldsite"
+        old.mkdir(parents=True)
+        (old / "CLAUDE.md").write_text("x")
+        self.assertIn("No session report for _archive/oldsite yet.", self.injected(cwd=old))
 
     def test_quick_cap(self):
         name = self.report(1, "big", "## Open loops\n" + "- a line of thirty characters\n" * 400).name

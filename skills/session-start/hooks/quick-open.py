@@ -107,19 +107,6 @@ def shown(path, root):
     return path.relative_to(root).as_posix()
 
 
-def project(cwd, root):
-    """The nearest folder, from cwd up, with its own AGENTS.md, CLAUDE.md or .git: the rule reports
-    use for `folders:`. A `_` or `.` folder (`_docs/`, `.ai/`) never counts: its AGENTS.md is a manual,
-    not a project. None below the work folder's root: the root."""
-    for folder in (cwd, *cwd.parents):
-        if folder == root:
-            return "."
-        parts = folder.relative_to(root).parts
-        if not any(p.startswith(("_", ".")) for p in parts) and any(
-                (folder / m).exists() for m in ("AGENTS.md", "CLAUDE.md", ".git")):
-            return "/".join(parts)
-
-
 def git_block(cwd, root):
     def git(*args):
         return subprocess.run(["git", "--no-optional-locks", "-C", str(cwd), *args],
@@ -148,7 +135,7 @@ def context(event, env, today):
     root = reports.find_root(cwd)
     if root is None:
         return None
-    folder = project(cwd, root)
+    folder = reports.project(cwd, root)
 
     found = [r for r in reports.find(folder, root, n=2) if r[0] == "prefix"]
     blocks, last = [], None

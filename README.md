@@ -39,9 +39,8 @@ work/                  <- _sessions/ is here
   personal/
 ```
 
-Make that work folder a git repository with a private remote: the reports are then pushed, backed
-up and shared between your machines. Each report is committed alone, nothing else of yours with it.
-With a single repository and no folder around it, it still works: one root, one project.
+Make that work folder a git repository with a private remote: your reports are then backed up and shared
+between your machines. With a single repository and no folder around it, the folder just above the repository holds `_sessions/`.
 
 ## The skills
 
@@ -130,7 +129,7 @@ done, carried with its date, or moved to your to-do list, never silently dropped
 
 **When to use it:** when you stop working, or before clearing a long conversation.
 
-**What you see:** the file in `_sessions/`, and one line saying whether it was committed and pushed.
+**What you see:** the file in `_sessions/`, and one line saying where it is.
 
 ## How session-start works
 

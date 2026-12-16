@@ -17,11 +17,16 @@ Reads back what `session-report` wrote, and says where things stand before any w
 
 ## Steps
 
-1. **Work folder.** Walk up from the current folder to the nearest one that holds `_sessions/`.
-   None: say « No `_sessions/` folder above here: no report yet. Run /session-report at the end of a
-   session to start one. » and go on with git and the docs.
-2. **Project.** From the current folder up to the root, the nearest folder with its own `AGENTS.md`,
-   `CLAUDE.md` or `.git`; folders whose name starts with `_` or `.` never count. None: the root, `.`.
+Run each command on its own, as written: no loops, nothing chained.
+
+1. **Work folder and project.**
+   ```bash
+   python3 -I "<this skill's folder>/../session-report/scripts/find-reports.py" --where
+   ```
+   It prints `root` (the folder that holds `_sessions/`) and `project` (a path from the root).
+   `root none`: say « No `_sessions/` folder above here: no report yet. Run /session-report at the
+   end of a session to start one. » and go on with git and the docs.
+2. **Where to look.** The reports are in `<root>/_sessions/`; the project folder is `<root>/<project>`.
 3. **Reports.**
    ```bash
    python3 -I "<this skill's folder>/../session-report/scripts/find-reports.py" <project> --n 6
@@ -32,8 +37,9 @@ Reads back what `session-report` wrote, and says where things stand before any w
    one line saying how many belong elsewhere. **Old loops come first**: any loop marked
    `(since DD/MM)` more than 7 days ago, and any loop an older report had that a later one neither
    carried, marked done nor moved (« dropped since <report date> »).
-5. **Git**, when the project is in a repository: branch, `git status -s`, `git log --oneline -10`,
-   `git stash list`.
+5. **Git**, when the project is in a repository, one command each:
+   `git -C <project folder> branch --show-current`, `git -C <project folder> status -s`,
+   `git -C <project folder> log --oneline -10`, `git -C <project folder> stash list`.
 6. **Docs.** `AGENTS.md` / `CLAUDE.md` of the project folder.
 7. **To do.** `TODO.md` or `backlog/` when there is one: titles of what is open, nothing more.
 
