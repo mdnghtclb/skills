@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find the session reports about a folder of the work folder, newest first.
 
-  find-reports.py <folder> [--n N] [--root PATH]
+  find-reports.py <folder> [--n N] [--root PATH] [--inherit]
   find-reports.py --where [PATH]
   find-reports.py --suggest-root [--cwd PATH] [--home PATH]
   find-reports.py --check-root PATH [--cwd PATH]
@@ -10,7 +10,8 @@
 from the current one up, that holds a `_sessions/` directory. Prints one line per report:
 match kind, path from the root, topic, separated by tabs. `prefix`: the report's `folders:` lists
 this folder or one under it. `probably`: only when there is no prefix match, a listed path holds the
-folder's last name. `--where` prints the root and the project of PATH (default: the current folder).
+folder's last name. `--inherit` (loops to carry over): for `.`, only the reports that list `.`,
+not every project's. `--where` prints the root and the project of PATH (default: the current folder).
 `--suggest-root` prints where to create the first `_sessions/`; `--check-root` exits 0 when PATH is the
 current folder or above it, else 3. quick-open.py loads find(),
 find_root() and project() from this file.
@@ -121,6 +122,8 @@ def front(text):
                 rest = key[2].strip()
                 if rest.startswith("["):
                     folders += split_items(rest[: rest.rfind("]") + 1] or rest)
+                elif rest and not rest.startswith("#"):
+                    folders.append(rest)
                 else:
                     listing = True
             continue
@@ -163,7 +166,7 @@ def under(entry, folder):
     return folder == "." or entry == folder or entry.startswith(folder + "/")
 
 
-def find(folder, root, n=None):
+def find(folder, root, n=None, inherit=False):
     """[(kind, path, topic)] newest first. kind is `prefix`, or `probably` when nothing else is."""
     folder = relative(folder, root)
     last = folder.split("/")[-1]
@@ -176,7 +179,11 @@ def find(folder, root, n=None):
         if head is None:
             continue
         folders, topic = head
-        if folder == "." or any(under(e, folder) for e in folders):
+        if folder == "." and inherit:
+            matched = "." in folders
+        else:
+            matched = folder == "." or any(under(e, folder) for e in folders)
+        if matched:
             exact.append(("prefix", path, topic))
             if n and len(exact) == n:
                 break
@@ -209,7 +216,7 @@ def main(args):
     if root is None or not (root / "_sessions").is_dir():
         print(f"no _sessions/ folder above {root or os.getcwd()}", file=sys.stderr)
         return 2
-    for kind, path, topic in find(args[0], root, n=n):
+    for kind, path, topic in find(args[0], root, n=n, inherit="--inherit" in args):
         print(f"{kind}\t{path.relative_to(root).as_posix()}\t{topic}")
     return 0
 

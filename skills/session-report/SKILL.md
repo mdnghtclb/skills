@@ -116,7 +116,7 @@ A loop that only the previous report knows about disappears the day a newer repo
 before writing: for each folder in `folders:`, run
 
 ```bash
-python3 -I "<this skill's folder>/scripts/find-reports.py" <folder> --n 2
+python3 -I "<this skill's folder>/scripts/find-reports.py" <folder> --n 2 --inherit
 ```
 
 and read the `## Open loops` of the newest earlier report (not this session's own file). Every loop

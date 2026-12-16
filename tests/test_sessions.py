@@ -92,6 +92,20 @@ class FindReports(Work):
         self.report(1, "deeper", folders="folders:\n  - archive/acme/site")
         self.assertEqual(self.topics("clients/acme"), [])
 
+    def test_find_inherit_at_the_root_takes_root_reports_only(self):
+        self.report(1, "beta", folders="folders:\n  - clients/beta")
+        self.report(2, "root", folders="folders:\n  - .\n  - clients/acme")
+        self.assertEqual(self.topics(".", "--inherit"), [["prefix", "root"]])
+        self.assertEqual(self.topics(str(self.root), "--inherit", "--n", "1"), [["prefix", "root"]])
+        self.assertEqual(self.topics("clients/beta", "--inherit"), [["prefix", "beta"]])
+        skill = (SKILLS / "session-report/SKILL.md").read_text()
+        self.assertIn("<folder> --n 2 --inherit", skill)
+
+    def test_find_one_line_folders(self):
+        self.report(1, "line", folders=f"folders: {FOLDER}")
+        self.report(2, "empty", folders="folders: # none yet")
+        self.assertEqual(self.topics(FOLDER), [["prefix", "line"]])
+
     def test_find_dot_matches_all(self):
         self.report(1, "a")
         self.report(2, "b", folders="folders: [.]")

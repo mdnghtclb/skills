@@ -61,7 +61,7 @@ More to come.
 /plugin install mdnghtclb@mdnghtclb
 ```
 
-The hooks come with the plugin. They need `python3`, which macOS and Linux already
+The hooks come with the plugin. They need `python3` 3.9 or later, which macOS and Linux already
 have. In the desktop app, once the marketplace is added, the plugin is under **+** → **Plugins**.
 
 ### By hand
