@@ -9,10 +9,10 @@
     {
       "name": "mdnghtclb",
       "source": "./",
-      "version": "0.1.0",
-      "description": "Midnight Club's skills for working with AI: build (align, plan, build in a second session, verify).",
+      "version": "0.2.0",
+      "description": "Midnight Club's skills for working with AI: build (align, plan, build in a second session, verify; done only when it's tested), session-report and session-start (pick up where you left off).",
       "category": "productivity",
-      "keywords": ["skills", "build", "planning", "verification", "vibe-coding"]
+      "keywords": ["skills", "build", "planning", "verification", "vibe-coding", "sessions", "memory", "continuity"]
     }
   ]
 }
